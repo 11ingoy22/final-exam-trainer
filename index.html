@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>物理大二期末刷题系统 · 数学物理方法 & 电磁学</title>
+  <meta name="description" content="2027年1月7日期末冲刺：姚端正《数学物理方法》第四版 & 赵凯华《电磁学》第四版 往年真题、课后作业与变式题刷题系统" />
+  <!-- KaTeX CSS & JS (CDN with fallback) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous"
+        onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css';" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script>
+    if (typeof window.katex === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous"><\/script>');
+    }
+  </script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar (Desktop & Mobile Header) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0" title="返回首页">
+        <span class="brand-icon">⚛️</span>
+        <div class="brand-text">
+          <span class="brand-title">期末冲刺刷题系统</span>
+          <span class="brand-sub">数物方法 · 电磁学 (2027.01.07)</span>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="主导航">
+        <button class="nav-btn active" data-tab="dashboard">📊 首页总览</button>
+        <button class="nav-btn" data-tab="practice">✍️ 刷题模式</button>
+        <button class="nav-btn" data-tab="mistakes">📕 错题本 <span class="nav-badge" id="navMistakeBadge">0</span></button>
+        <button class="nav-btn" data-tab="formulas">📐 公式卡片</button>
+        <button class="nav-btn" data-tab="exam">⏱️ 模拟考试</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="streak-pill" id="headerStreakPill" title="每日目标20题，连续打卡天数">
+          <span>🔥</span>
+          <span id="headerStreakCount">0</span><span>天</span>
+          <span class="streak-divider">|</span>
+          <span id="headerTodayCount">0/20</span>
+        </div>
+        <button class="icon-btn" id="themeToggleBtn" title="切换深色/浅色外观" aria-label="切换主题">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="main-container" id="appMain">
+    <!-- ==================== 1. 首页总览 (Dashboard) ==================== -->
+    <section class="tab-panel active" id="panel-dashboard">
+      <div class="hero-banner">
+        <div class="hero-left">
+          <div class="exam-tag">🎯 物理专业大二期末决战 · 闭卷 120 分钟 · 卷面占 70%</div>
+          <h1 class="hero-title">距 2027 年 1 月 7 日期末考试还有</h1>
+          <div class="countdown-grid" id="countdownGrid">
+            <div class="cd-box"><span class="cd-num" id="cdDays">--</span><span class="cd-unit">天</span></div>
+            <div class="cd-box"><span class="cd-num" id="cdHours">--</span><span class="cd-unit">时</span></div>
+            <div class="cd-box"><span class="cd-num" id="cdMins">--</span><span class="cd-unit">分</span></div>
+            <div class="cd-box"><span class="cd-num" id="cdSecs">--</span><span class="cd-unit">秒</span></div>
+          </div>
+          <div class="hero-quick-btns">
+            <button class="btn btn-primary" id="heroStartMathBtn">🚀 刷数学物理方法</button>
+            <button class="btn btn-accent" id="heroStartEmBtn">⚡ 刷电磁学</button>
+            <button class="btn btn-outline" id="heroMockExamBtn">⏱️ 120分钟全真模考</button>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="checkin-card">
+            <div class="checkin-header">
+              <div>
+                <div class="checkin-title">每日打卡目标（20 题/天）</div>
+                <div class="checkin-sub" id="checkinStatusText">今日还差 20 题完成打卡</div>
+              </div>
+              <div class="streak-big">
+                <span class="streak-fire">🔥</span>
+                <span id="dashStreakDays">0</span>
+                <span class="streak-unit">连续天数</span>
+              </div>
+            </div>
+            <div class="progress-track lg">
+              <div class="progress-fill accent" id="dailyGoalBar" style="width: 0%"></div>
+            </div>
+            <div class="checkin-meta">
+              <span>今日已刷：<strong id="dashTodayDone">0</strong> / 20 题</span>
+              <span>累计打卡达标：<strong id="dashTotalCheckinDays">0</strong> 天</span>
+            </div>
+            <div class="heatmap-row" id="heatmapRow" title="最近14天刷题热力记录"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Core Metric Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">题库已刷覆盖</div>
+          <div class="stat-value"><span id="statPracticedUnique">0</span> <small>/ <span id="statTotalBank">0</span></small></div>
+          <div class="stat-foot" id="statMasteredFoot">已掌握 0 题 · 累计刷题 0 次</div>
+        </div>
+        <div class="stat-card clickable" id="statMistakeCard">
+          <div class="stat-label">待攻克错题数</div>
+          <div class="stat-value danger" id="statMistakeCount">0</div>
+          <div class="stat-foot">连对 2 次自动移出 · 点击重做 →</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">数物真题/作业/变式</div>
+          <div class="stat-value primary" id="statMathProgress">0%</div>
+          <div class="stat-foot" id="statMathDetail">姚端正《数学物理方法》第四版</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">电磁真题/作业/变式</div>
+          <div class="stat-value warning" id="statEmProgress">0%</div>
+          <div class="stat-foot" id="statEmDetail">赵凯华《电磁学》第四版</div>
+        </div>
+      </div>
+
+      <!-- Category Progress Breakdown -->
+      <div class="subject-progress-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">📘 数学物理方法 · 各题型进度</h2>
+              <p class="card-desc">期末固定 10 道计算题（每题 10 分）· 点击任一题型立即专项突破</p>
+            </div>
+            <span class="pill pill-math" id="mathTotalPill">142 题</span>
+          </div>
+          <div class="category-list" id="mathCategoryProgress"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">⚡ 电磁学 · 各题型进度</h2>
+              <p class="card-desc">期末固定 9 道大题（满分 100 分）· 点击任一题型立即专项突破</p>
+            </div>
+            <span class="pill pill-em" id="emTotalPill">124 题</span>
+          </div>
+          <div class="category-list" id="emCategoryProgress"></div>
+        </div>
+      </div>
+
+      <!-- Data Management Footer Card -->
+      <div class="card data-mgmt-card">
+        <div class="data-mgmt-inner">
+          <div>
+            <strong>💾 本地学习数据管理（localStorage 自动保存）</strong>
+            <p class="muted-text">所有刷题进度、错题本、连续打卡与模考成绩均实时保存在浏览器本地，可导出备份到手机或电脑同步。</p>
+          </div>
+          <div class="data-mgmt-btns">
+            <button class="btn btn-sm btn-outline" id="exportDataBtn">📤 导出进度备份</button>
+            <label class="btn btn-sm btn-outline" for="importDataInput">📥 导入进度恢复</label>
+            <input type="file" id="importDataInput" accept=".json" hidden />
+            <button class="btn btn-sm btn-danger-ghost" id="resetDataBtn">🗑️ 清空重置</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 刷题模式 (Practice Mode) ==================== -->
+    <section class="tab-panel" id="panel-practice">
+      <div class="card filter-bar">
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="pracSubject">科目</label>
+            <select id="pracSubject" class="select-input">
+              <option value="all">全部科目（数物 + 电磁）</option>
+              <option value="math">📘 数学物理方法</option>
+              <option value="em">⚡ 电磁学</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="pracSource">来源</label>
+            <select id="pracSource" class="select-input">
+              <option value="all">全部来源（真题 + 作业 + 变式）</option>
+              <option value="exam">🏛️ A. 往年真题原题</option>
+              <option value="homework">📚 B. 课后作业原题</option>
+              <option value="variant">🔄 C. 同类变式题</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="pracCategory">题型</label>
+            <select id="pracCategory" class="select-input">
+              <option value="all">全部固定题型</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="pracMode">出题方式</label>
+            <select id="pracMode" class="select-input">
+              <option value="smart">🎲 智能随机（优先未掌握）</option>
+              <option value="random">🔀 纯随机抽题</option>
+              <option value="seq">📑 按题库顺序</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-meta-row">
+          <span class="muted-text" id="pracPoolSummary">当前筛选池：共 0 题</span>
+          <div class="filter-actions">
+            <button class="btn btn-sm btn-outline" id="pracPrevBtn" disabled>← 上一题</button>
+            <button class="btn btn-sm btn-outline" id="pracCatalogBtn">📋 题目目录</button>
+            <button class="btn btn-sm btn-primary" id="pracNextRandomBtn">🎲 换一题</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div id="practiceQuestionArea"></div>
+
+      <!-- Question Catalog Modal/Drawer -->
+      <div class="modal-backdrop" id="catalogModal" hidden>
+        <div class="modal-box">
+          <div class="modal-header">
+            <h3 id="catalogTitle">筛选题库目录</h3>
+            <button class="icon-btn" id="closeCatalogBtn">✕</button>
+          </div>
+          <div class="modal-body" id="catalogList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 错题本 (Mistake Book) ==================== -->
+    <section class="tab-panel" id="panel-mistakes">
+      <div class="card filter-bar">
+        <div class="mistake-top-row">
+          <div>
+            <h2 class="card-title">📕 错题本 · 集中攻克</h2>
+            <p class="card-desc">规则：刷题自评「不会」自动收入错题本；在错题本重做**连续做对 2 次**自动移出！</p>
+          </div>
+          <div class="view-switch">
+            <button class="btn btn-sm btn-primary" id="mistakeRedoModeBtn">⚡ 集中重做</button>
+            <button class="btn btn-sm btn-outline" id="mistakeListModeBtn">📋 错题列表</button>
+          </div>
+        </div>
+        <div class="filter-row compact">
+          <div class="filter-group">
+            <label for="misSubject">科目筛选</label>
+            <select id="misSubject" class="select-input">
+              <option value="all">全部科目</option>
+              <option value="math">📘 数学物理方法</option>
+              <option value="em">⚡ 电磁学</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="misStreakFilter">攻克进度</label>
+            <select id="misStreakFilter" class="select-input">
+              <option value="all">全部待攻克错题</option>
+              <option value="0">连对 0/2（重点突破）</option>
+              <option value="1">连对 1/2（再对1次移出）</option>
+            </select>
+          </div>
+          <div class="mistake-stats-inline" id="mistakeStatsInline"></div>
+        </div>
+      </div>
+
+      <div id="mistakeContentArea"></div>
+    </section>
+
+    <!-- ==================== 4. 公式卡片 (Formula Cards) ==================== -->
+    <section class="tab-panel" id="panel-formulas">
+      <div class="card convention-banner">
+        <div class="conv-badge">📌 傅里叶变换课程约定（必背）</div>
+        <div class="conv-math" id="fourierConventionBanner"></div>
+      </div>
+
+      <div class="card filter-bar">
+        <div class="formula-search-row">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="search" id="formulaSearchInput" class="search-input"
+                   placeholder="搜索公式、定理或关键词（如：留数、傅里叶、勒让德、极坐标、麦克斯韦、复阻抗、极化电荷…）" />
+          </div>
+          <label class="toggle-chip" title="开启后默认遮住公式内容，点击卡片自测默写">
+            <input type="checkbox" id="formulaReciteMode" />
+            <span>🧠 默写自测遮罩</span>
+          </label>
+        </div>
+        <div class="chip-row" id="formulaSubjectChips">
+          <button class="chip active" data-fsub="all">全部课程 (25)</button>
+          <button class="chip" data-fsub="math">📘 数学物理方法 (13)</button>
+          <button class="chip" data-fsub="em">⚡ 电磁学 (12)</button>
+        </div>
+      </div>
+
+      <div class="formula-grid" id="formulaGrid"></div>
+    </section>
+
+    <!-- ==================== 5. 模拟考试 (Mock Exam) ==================== -->
+    <section class="tab-panel" id="panel-exam">
+      <div id="examContainer"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="底部导航">
+    <button class="m-nav-btn active" data-tab="dashboard">
+      <span class="m-icon">📊</span><span>首页</span>
+    </button>
+    <button class="m-nav-btn" data-tab="practice">
+      <span class="m-icon">✍️</span><span>刷题</span>
+    </button>
+    <button class="m-nav-btn" data-tab="mistakes">
+      <span class="m-icon">📕</span><span>错题</span>
+      <span class="m-badge" id="mobMistakeBadge" hidden>0</span>
+    </button>
+    <button class="m-nav-btn" data-tab="formulas">
+      <span class="m-icon">📐</span><span>公式</span>
+    </button>
+    <button class="m-nav-btn" data-tab="exam">
+      <span class="m-icon">⏱️</span><span>模考</span>
+    </button>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Question Bank & App Scripts -->
+  <script src="js/data-math-exams.js"></script>
+  <script src="js/data-math-hw.js"></script>
+  <script src="js/data-em-exams.js"></script>
+  <script src="js/data-em-hw.js"></script>
+  <script src="js/data-formulas.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
